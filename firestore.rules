@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isOwner() { 
+      return isSignedIn() && 
+             request.auth.token.email.lower() == "zhoutao20@gmail.com";
+    }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // --- Validation Blueprints ---
+    function isValidWork(data) {
+      return data.keys().hasAll(['title', 'images']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.get('desc', '') is string && data.get('desc', '').size() <= 500 &&
+             data.get('date', '') is string && data.get('date', '').size() <= 100 &&
+             data.images is list && data.images.size() > 0 && data.images.size() <= 50 &&
+             data.get('content', '') is string && data.get('content', '').size() <= 20000 &&
+             data.get('notes', '') is string && data.get('notes', '').size() <= 10000 &&
+             data.get('order', 0) is int &&
+             data.get('layout', 'standard') in ['standard', 'narrative'] &&
+             (data.get('story', []) is list && data.get('story', []).size() <= 100);
+    }
+
+    function isValidAbout(data) {
+      return data.title is string && data.title.size() <= 500 &&
+             data.content is string && data.content.size() <= 20000 &&
+             data.images is list && data.images.size() > 0 &&
+             data.get('personalSeal', '') is string;
+    }
+
+    // --- Collections ---
+
+    match /poems/{poemId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /crafts/{craftId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /siteSettings/about {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow create: if incoming().keys().hasAll(['name', 'contact', 'content']) &&
+                    incoming().name is string && incoming().name.size() <= 100 &&
+                    incoming().contact is string && incoming().contact.size() <= 200 &&
+                    incoming().content is string && incoming().content.size() <= 2000 &&
+                    incoming().createdAt == request.time;
+      allow read, delete: if isOwner();
+    }
+
+    // Allow testing connection
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "Work": {
+      "title": "作品实体",
+      "description": "包含诗词或工艺品的通用作品模型",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "标题" },
+        "date": { "type": "string", "description": "创作日期" },
+        "desc": { "type": "string", "description": "副标题/简介" },
+        "content": { "type": "string", "description": "主描述文字（可选）" },
+        "layout": { "type": "string", "enum": ["standard", "narrative"], "description": "布局类型" },
+        "story": { 
+          "type": "array", 
+          "description": "叙事块序列",
+          "items": { "type": "object" }
+        },
+        "images": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "图片URL列表"
+        },
+        "notes": { "type": "string", "description": "引言/感悟" },
+        "tidesText": { "type": "string", "description": "听涛集叙事文字" },
+        "tidesAudio": { "type": "string", "description": "听涛集音频链接" },
+        "order": { "type": "integer", "description": "排序权重" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "images"]
+    },
+    "About": {
+      "title": "关于页配置",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "personalSeal": { "type": "string" }
+      }
+    },
+    "Inquiry": {
+      "title": "意向预留",
+      "description": "访客提交的定制礼品、设计意向信息",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "称呼" },
+        "contact": { "type": "string", "description": "联系方式" },
+        "content": { "type": "string", "description": "意向详情描述" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contact", "content"]
+    }
+  },
+  "firestore": {
+    "/poems/{poemId}": {
+      "schema": "Work",
+      "description": "一词一生系列诗词"
+    },
+    "/crafts/{craftId}": {
+      "schema": "Work",
+      "description": "一器一念系列工艺品"
+    },
+    "/siteSettings/about": {
+      "schema": "About",
+      "description": "个人介绍页面全局配置"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "访客意向记录"
+    }
+  }
+}
