@@ -56,10 +56,12 @@ service cloud.firestore {
     }
 
     match /inquiries/{inquiryId} {
-      allow create: if incoming().keys().hasAll(['name', 'contact', 'content']) &&
-                    incoming().name is string && incoming().name.size() <= 100 &&
-                    incoming().contact is string && incoming().contact.size() <= 200 &&
-                    incoming().content is string && incoming().content.size() <= 2000 &&
+      allow create: if isValidId(inquiryId) && 
+                    incoming().keys().hasAll(['name', 'contact', 'content', 'createdAt']) &&
+                    incoming().keys().size() == 4 &&
+                    incoming().name is string && incoming().name.size() > 0 && incoming().name.size() <= 100 &&
+                    incoming().contact is string && incoming().contact.size() > 0 && incoming().contact.size() <= 200 &&
+                    incoming().content is string && incoming().content.size() > 0 && incoming().content.size() <= 2000 &&
                     incoming().createdAt == request.time;
       allow read, delete: if isOwner();
     }

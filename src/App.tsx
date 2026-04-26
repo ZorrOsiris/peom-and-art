@@ -946,11 +946,35 @@ const InquiryPage = () => {
   const [formData, setFormData] = useState({ name: '', contact: '', content: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [hpValue, setHpValue] = useState(""); // Honeypot field for bot detection
+  const [lastSubmitTime, setLastSubmitTime] = useState<number>(0);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("last_inquiry_ts");
+    if (saved) setLastSubmitTime(parseInt(saved, 10));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // 1. Honeypot check: Bots usually fill all fields
+    if (hpValue) {
+      console.warn("Bot detected via honeypot");
+      setIsSuccess(true); // Fake success for bots
+      return;
+    }
+
     if (!formData.name || !formData.contact || !formData.content) {
       alert("请填写完整信息");
+      return;
+    }
+
+    // 2. Cooldown check: Prevent multiple submissions (e.g., 10 mins cooldown)
+    const now = Date.now();
+    const COOLDOWN_MS = 10 * 60 * 1000; 
+    if (now - lastSubmitTime < COOLDOWN_MS) {
+      const minutesLeft = Math.ceil((COOLDOWN_MS - (now - lastSubmitTime)) / 60000);
+      alert(`您提交得太频繁了，请稍候再试（大约还需要等待 ${minutesLeft} 分钟）。`);
       return;
     }
 
@@ -960,11 +984,16 @@ const InquiryPage = () => {
         ...formData,
         createdAt: serverTimestamp()
       });
+      
+      // Save submission time to local storage
+      const ts = Date.now();
+      setLastSubmitTime(ts);
+      localStorage.setItem("last_inquiry_ts", ts.toString());
+
       setIsSuccess(true);
       setFormData({ name: '', contact: '', content: '' });
     } catch (err) {
-      console.error(err);
-      alert("提交失败，请检查网络后再试。");
+      handleFirestoreError(err, OperationType.WRITE, "inquiries");
     } finally {
       setIsSubmitting(false);
     }
@@ -1004,6 +1033,17 @@ const InquiryPage = () => {
           </motion.div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-8">
+            {/* Honeypot field - Hidden from users */}
+            <div style={{ display: 'none' }} aria-hidden="true">
+              <input 
+                type="text" 
+                name="user_website_url" 
+                value={hpValue} 
+                onChange={e => setHpValue(e.target.value)} 
+                tabIndex={-1} 
+                autoComplete="off" 
+              />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-40">如何称呼</label>
