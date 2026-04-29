@@ -626,7 +626,7 @@ const DetailView = () => {
                     to={`/tides/${item.id}`} 
                     className="text-[14px] font-serif italic text-[#9d2933] hover:text-black transition-all inline-flex items-center gap-3 group"
                   >
-                    听这段涛声
+                    倾听这段涛声
                     <ChevronRight size={14} className="translate-x-0 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </motion.div>
@@ -729,7 +729,7 @@ const DetailView = () => {
                     to={`/tides/${item.id}`} 
                     className="text-[14px] font-serif italic text-[#9d2933] hover:text-black transition-all inline-flex items-center gap-3 group"
                   >
-                    听这段涛声
+                    倾听这段涛声
                     <ChevronRight size={14} className="translate-x-0 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </motion.div>
@@ -924,7 +924,7 @@ const TidesView = () => {
               <div className="relative">
                 <div className="absolute -left-12 top-0 text-8xl font-serif text-black/[0.03] select-none">“</div>
                 <div className="font-serif text-xl md:text-2xl leading-[2.2] text-zinc-700 whitespace-pre-wrap italic">
-                  {item.tidesText || "请稍后回来请听这段涛声，了解这首诗词背后的人和故事"}
+                  {item.tidesText || "请稍后回来倾听这段涛声，了解这首诗词背后的人和故事"}
                 </div>
               </div>
             </motion.div>
